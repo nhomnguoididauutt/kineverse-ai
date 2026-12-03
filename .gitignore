@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+logs/
+.venv/
+venv/
+node_modules/
+SpaceMotion-WebGL-temp/
+*.log
+.env
+.env.*
+/.demo-server.json
+/*_BurstDebugInformation_DoNotShip/

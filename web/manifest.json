@@ -1,0 +1,12 @@
+{
+  "loaderUrl": "/unity-build/Build/SpaceMotion-WebGL-temp.loader.js",
+  "config": {
+    "dataUrl": "/unity-build/Build/SpaceMotion-WebGL-temp.data.br",
+    "frameworkUrl": "/unity-build/Build/SpaceMotion-WebGL-temp.framework.js.br",
+    "codeUrl": "/unity-build/Build/SpaceMotion-WebGL-temp.wasm.br",
+    "streamingAssetsUrl": "/unity-build/StreamingAssets",
+    "companyName": "DefaultCompany",
+    "productName": "Lap NCKH",
+    "productVersion": "0.1.0"
+  }
+}
