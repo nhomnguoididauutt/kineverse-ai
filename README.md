@@ -15,6 +15,23 @@ Camera: chọn Camera, Bật Webcam và cho phép quyền. Xòe tay ACTIVATE; tr
 chụm cái-trỏ GRAB; giữ chụm và di chuyển MOVE; mở chụm RELEASE; hai ngón SWITCH_MODE (Move/Rotate/Scale); nắm tay CANCEL.
 Overlay trên preview vẽ landmarks và con trỏ. Console có [demo SendMessage] cho lệnh cử chỉ.
 
+## Giọng nói
+Panel "Giọng nói": bấm 🎤 Nói (hoặc F2) rồi nói; "Luôn nghe" để nghe liên tục; hoặc gõ lệnh vào ô và Enter.
+Ví dụ: "đặt đầu rồng", "phóng to đầu rồng", "thu nhỏ một chút", "phóng to gấp đôi", "xoay 360 độ", "xoay ngược 45 độ",
+"di chuyển thân rồng sang trái", "đưa lên trên", "lại gần", "cho đuôi rồng chạy qua chạy lại", "về kích thước ban đầu",
+"nhìn từ trên xuống", "căn khung". Nhiều lệnh nối bằng "rồi"/"sau đó". Không nêu tên = vật đang chọn ("nó").
+Trang hiện câu trả lời, đọc to (bỏ chọn "đọc to" để tắt) rồi thực hiện ngay trong Unity.
+- Nhận giọng nói dùng Web Speech API của Chrome/Edge (vi-VN), cần Internet và quyền micro.
+- Hiểu lệnh: web/js/voice-nlu.js chạy tại chỗ. Tên chi tiết và cách gọi nằm ở mảng PARTS trong file này.
+- Câu nói tự do mà bộ tại chỗ không hiểu được gửi tới POST /api/voice (voice_ai.py, Claude) nếu bật AI:
+  pip install anthropic, rồi ant auth login (hoặc đặt ANTHROPIC_API_KEY), chạy lại start_demo.bat. Tắt: KINEVERSE_VOICE_AI=0.
+- Thao tác được thực hiện qua điều khiển sẵn có của build: PlaceAtCentre, chuột phải chọn, giữ X/Y/Z + kéo để di chuyển,
+  Q/E xoay 15°, giữ S + phím +/- (bàn phím số) đổi kích thước 5%, Backspace, M, F, P. Ở chế độ Camera, Unity được chuyển
+  tạm sang chuột trong lúc thao tác.
+- Giới hạn: Unity không báo vật nào đang được chọn. Gọi tên một chi tiết đã có trên sân sẽ chuột phải vào vị trí nhớ được
+  của nó; sau khi khung nhìn tự căn lại hoặc vật bị kéo bằng tay/chuột, có thể chọn nhầm. Khi đó chọn bằng chuột phải/tay
+  rồi nói lệnh không kèm tên. Cảnh hiện tại là Cầu Rồng, không có tàu: "toa tàu", "đầu tàu" được báo là không có.
+
 ## Tài nguyên
 Chỉ một instance Unity do web/js/unity-bridge.js tạo. Demo không nạp core-link.js.
 web/manifest.json trỏ tới Build/SpaceMotion-WebGL-temp.* trong happycase/unity-build.

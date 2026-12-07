@@ -14,6 +14,8 @@ import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import voice_ai  # optional Claude-backed voice command parsing (/api/voice)
 PID_FILE = ROOT / ".demo-server.json"
 
 class Handler(SimpleHTTPRequestHandler):
@@ -34,7 +36,30 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Encoding", "br")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
+    def _json(self, code, obj):
+        data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+    def do_POST(self):
+        if urllib.parse.urlsplit(self.path).path != "/api/voice":
+            return self._json(404, {"error": "not found"})
+        try:
+            length = min(int(self.headers.get("Content-Length") or 0), 64_000)
+            body = json.loads(self.rfile.read(length) or b"{}")
+            text = str(body.get("text", "")).strip()[:500]
+            if not text:
+                return self._json(400, {"error": "empty text"})
+            parts = body.get("parts") if isinstance(body.get("parts"), list) else []
+            code, out = voice_ai.understand(text, parts[:50], body.get("selected"))
+            return self._json(code, out)
+        except Exception as exc:
+            return self._json(500, {"error": str(exc)})
     def do_GET(self):
+        if urllib.parse.urlsplit(self.path).path == "/api/voice/status":
+            return self._json(200, voice_ai.status())
         if self.path == "/__demo_health":
             data = json.dumps({"demo":"happycase","pid":os.getpid()}).encode()
             self.send_response(200)
