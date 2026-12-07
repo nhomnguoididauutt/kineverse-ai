@@ -5,6 +5,30 @@ import { CameraHandController } from "./camera-hand.js";
 import { UnityHostBridge } from "./unity-bridge.js";
 import { createVoiceControl } from "./voice-control.js";
 const $ = id => document.getElementById(id);
+const controlsToggle = $("controls-toggle");
+const controlsPopup = $("controls-popup");
+
+function setControlsOpen(open) {
+  controlsPopup.hidden = !open;
+  controlsToggle.setAttribute("aria-expanded", String(open));
+}
+
+controlsToggle.addEventListener("click", () => setControlsOpen(controlsPopup.hidden));
+document.addEventListener("pointerdown", event => {
+  if (!controlsPopup.hidden && !controlsPopup.contains(event.target) &&
+      !controlsToggle.contains(event.target)) {
+    setControlsOpen(false);
+  }
+});
+window.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || controlsPopup.hidden ||
+      document.body.classList.contains("unity-expanded")) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  setControlsOpen(false);
+  controlsToggle.focus();
+}, true);
+
 // Unity WebGL listens to the keyboard on window (capture phase) and cancels keypress,
 // so text boxes on the page would get no characters. Registered before Unity boots,
 // this stops key events aimed at a text field from reaching Unity at all.
@@ -156,6 +180,7 @@ function bindVoice() {
       setHeard: t => { $("voice-heard").textContent = t; },
       setReply: (t, engine) => { $("voice-reply").textContent = t + (engine === "AI" ? "  (AI)" : ""); },
       setEngine: t => { $("voice-engine").textContent = t; },
+      setMicActive: active => { $("mic-indicator").hidden = !active; },
       setListening: (on, keepOn) => {
         btn.classList.toggle("listening", on);
         btn.textContent = on ? "■ Dừng nghe" : "🎤 Nói (F2)";

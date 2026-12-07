@@ -236,17 +236,18 @@ export function createVoiceControl({ bridge, canvas, ui, onBusyChange, getContro
     if (listening) { stopListening(); return; }
     continuous = keepOn;
     rec = new SR();
-    rec.lang = "vi-VN"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = keepOn;
+    rec.lang = "vi-VN"; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = keepOn;
+    rec.onaudiostart = () => { if (listening) ui.setMicActive(true); };
+    rec.onaudioend = () => ui.setMicActive(false);
     rec.onresult = e => {
-      let finalText = "", interim = "";
+      let finalText = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText += t; else interim += t;
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
       }
-      if (interim) ui.setHeard(interim + "…");
       if (finalText) handle(finalText);
     };
     rec.onerror = e => {
+      ui.setMicActive(false);
       const why = { "not-allowed": "Chưa cho phép micro. Bấm biểu tượng ổ khóa trên thanh địa chỉ để cấp quyền.",
         "no-speech": "Không nghe thấy gì.", "network": "Nhận giọng nói cần Internet (dịch vụ của trình duyệt).",
         "audio-capture": "Không tìm thấy micro." }[e.error] || "Lỗi micro: " + e.error;
@@ -254,12 +255,13 @@ export function createVoiceControl({ bridge, canvas, ui, onBusyChange, getContro
       if (e.error === "not-allowed" || e.error === "audio-capture") continuous = false;
     };
     rec.onend = () => {
+      ui.setMicActive(false);
       listening = false; ui.setListening(false);
       if (continuous) setTimeout(() => continuous && startListening(true), 250);
     };
     rec.start(); listening = true; ui.setListening(true, keepOn);
   }
-  function stopListening() { continuous = false; try { rec?.stop(); } catch {} listening = false; ui.setListening(false); }
+  function stopListening() { ui.setMicActive(false); continuous = false; try { rec?.stop(); } catch {} listening = false; ui.setListening(false); }
 
   let viVoice = null;
   function pickVoice() { viVoice = speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)) || null; }
