@@ -1,5 +1,5 @@
 import { bindFullscreen } from "./fullscreen.js";
-import { createPartsMouse } from "./synthetic-mouse.js";
+import { createPartsMouse, extendLeftReach } from "./synthetic-mouse.js";
 import { createGestureCore } from "./gesture-core.js";
 import { CameraHandController } from "./camera-hand.js";
 import { UnityHostBridge } from "./unity-bridge.js";
@@ -38,7 +38,7 @@ let dwellStarted = 0;
 let dwellFired = false;
 let partsKeyPending = false;
 
-function updatePartsDwell(pointer) {
+function updatePartsDwell(pointer, canvasPointer = pointer) {
   const point = pointer && document.body.classList.contains("unity-expanded")
     ? partsMouse.pointAt(pointer)
     : null;
@@ -56,8 +56,9 @@ function updatePartsDwell(pointer) {
   if (!pointer) return false;
   dwellRing.classList.toggle("is-dwelling", Boolean(button));
   const progress = button ? Math.min(1, (now - dwellStarted) / 800) : 0;
-  dwellRing.style.left = x + "px";
-  dwellRing.style.top = y + "px";
+  const cursor = button ? {x, y} : partsMouse.pointAt(canvasPointer);
+  dwellRing.style.left = cursor.x + "px";
+  dwellRing.style.top = cursor.y + "px";
   dwellRing.style.setProperty("--progress", progress * 360 + "deg");
   if (progress === 1 && !dwellFired) {
     dwellFired = true;
@@ -134,7 +135,8 @@ async function init() {
       $("cam-gesture").textContent = res.gesture + " (" + Math.round((res.confidence||0)*100) + "%)";
       if (source !== "camera") return;
       const pointer = res.raw === "NO_HAND" ? null : res.pointer;
-      const tray = partsMouse.update(res, pointer);
+      const trayPointer = extendLeftReach(pointer);
+      const tray = partsMouse.update(res, trayPointer);
       if (tray.consumed) {
         updatePartsDwell(null);
         if (tray.point) {
@@ -146,8 +148,8 @@ async function init() {
         }
         return;
       }
-      const overParts = updatePartsDwell(pointer);
-      if (res.pointer && !overParts) bridge.sendPointer(res.pointer[0],res.pointer[1]);
+      const overParts = updatePartsDwell(pointer, trayPointer);
+      if (trayPointer && !overParts) bridge.sendPointer(trayPointer[0], trayPointer[1]);
       for (const ev of res.events || []) {
         if (overParts && ev.action !== "RELEASE" && ev.action !== "CANCEL") continue;
         console.info("[demo SendMessage]", ev.action);
